@@ -1,0 +1,141 @@
+<div>
+    <div class="form-style-3">
+        <form name="uploadForm">
+            <fieldset><legend>Generate Deploy Configuration File</legend>
+                <label for="sso"><span class="form">SSO ID <span class="required">*</span></span>
+                    <input type="text" ng-model="uploadObj.sso" name="sso" required/>
+                </label>
+                <label for="xmlFile"><span class="form">Environment <span class="required">*</span></span>
+                    <select name="environment" class="select-field" ng-model="uploadObj.environment" ng-change="updateXmlList()" required>
+                        <option disabled value>Select environment</option>
+                        <option value="DEV" selected>DEV</option>
+                        <!--<option value="QA">QA</option>-->
+                        <!--<option value="STG">STG</option>-->
+                        <!--option value="PROD">PROD</option>-->
+                        <!--<option value="DR">DR (WIP)</option>-->
+                    </select>
+                </label>
+                <label for="deploymentType">
+                    <span class="form">Generate using 
+                        <a class="tooltip">
+                            <img src="images/tooltip.png" alt="Tooltip"/>
+                            <span class="tooltiptext">Select EAR if newly generating a deployment config (or) XML for using an already generated deployment config</span>
+                        </a>  
+                        <span class="required">*</span>
+                    </span>
+                    <input class="with-tooltip" type="radio" name="generationType" value="EAR" ng-model="uploadObj.inputType" required/> <label class="radio-label with-tooltip" style="display:unset;" for="generationType">EAR File</label>
+                     <!--<input class="with-tooltip" type="radio" name="generationType" value="XML" ng-model="uploadObj.inputType"/><label class="radio-label with-tooltip" style="display:unset;" for="generationType">Existing XML</label>-->
+                </label>
+                <label for="inputFile">
+                    <span class="form">
+                        Input File 
+                        <span class="required">*</span>
+                    </span>
+                    <input class="with-tooltip" name="inputFile" type="file" file-model="uploadObj.inputFile" ng-required="true"/>
+                </label>
+                <!-- <label for="gvTemplateFile">
+                    <span class="form">
+                        GV Template File 
+                        <a class="tooltip">
+                            <img src="images/tooltip.png" alt="Tooltip"/>
+                            <span class="tooltiptext">Select the  Global Variables XML file specific for the {{uploadObj.environment}} environment only.</span>
+                        </a>
+                        <span class="required">*</span>
+                    </span>
+                    <input class="with-tooltip" name="gvTemplateFile" type="file" file-model="uploadObj.gvTemplateFile" required/>
+                </label> -->
+            </fieldset>
+        <label id="submit-button"><input id="submit-upload" type="submit" value="Generate XML" ng-click="uploadForm.$valid && uploadFile()"/></label>
+        <div class="element-hide" id="file-submit-loading">
+            <img src="images/loading.gif" alt="">&nbsp; <span id="message"></span>. Please wait...
+        </div>
+        <div id="clock"></div>
+        <div id="trivia-container" class="element-hide">
+            <span class="trivia-intro">While the processing happens, here's a trivia question</span>
+            <div class="trivia-content">
+                <span id="trivia-question"></span>
+                <span id="trivia-answer"></span>
+            </div>
+        </div>
+        <div class="element-hide" id="uploadError">
+            <span id="message">
+                Error generating configuration file. Please contact administrator.
+            </span>
+        </div>
+        <div class="element-show" id="properties-list">
+            <span>The following list of properties are added in the <span class="underline">bwengine.tra</span> by SM team on all the BW servers across the ENV. If your service requires new property, then please add it to your local code while building the archive.</span>
+            <div></div>
+            <table cellspacing='0' width="100%"> <!-- cellspacing='0' is important, must stay -->
+
+                <!-- Table Header -->
+                <thead>
+                    <tr>
+                        <th>Property Name</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+                <!-- Table Header -->
+            
+                <!-- Table Body -->
+                <tbody>
+            
+                    <tr>
+                        <td>EnableMemorySavingMode</td>
+                        <td>true</td>
+                    </tr><!-- Table Row -->
+                    <tr class="even">
+                        <td>com.tibco.plugin.restjson.proxyHost</td>
+                        <td>proxy.inbcu.com</td>
+                    </tr><!-- Darker Table Row -->
+                    <tr>
+                        <td>com.tibco.plugin.restjson.proxyPort</td>
+                        <td>80</td>
+                    </tr>
+            
+                    <tr class="even">
+                        <td>java.property.TIBCO_SECURITY_VENDOR</td>
+                        <td>j2se</td>
+                    </tr>
+            
+                    <tr>
+                        <td>com.tibco.plugin.salesforce.retry.rotationPolicy</td>
+                        <td>5,20,60</td>
+                    </tr>
+            
+                    <tr class="even">
+                        <td>com.tibco.plugin.salesforce.retry.rotationNumber</td>
+                        <td>3</td>
+                    </tr>
+            
+                    <tr>
+                        <td>com.tibco.plugin.salesforce.proxyHost</td>
+                        <td>proxy.inbcu.com</td>
+                    </tr>
+            
+                    <tr class="even">
+                        <td>com.tibco.plugin.salesforce.proxyPort</td>
+                        <td>80</td>
+                    </tr>
+            
+                    <tr>
+                        <td>java.property.https.protocols</td>
+                        <td>TLSv1.1,TLSv1.2</td>
+                    </tr>
+                    <tr class="even">
+                        <td>java.property.https.proxyHost</td>
+                        <td>proxy.inbcu.com</td>
+                    </tr>
+            
+                    <tr>
+                        <td>java.property.https.proxyPort</td>
+                        <td>80</td>
+                    </tr>
+                </tbody>
+                <!-- Table Body -->
+            
+            </table>
+        </div>
+        
+        </form>
+    </div>
+</div>    

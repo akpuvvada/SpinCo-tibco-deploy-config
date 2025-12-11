@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8"/>
+	<script src="//ajax.googleapis.com/ajax/libs/angularjs/1.4.3/angular.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.2.5/angular-route.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+	<script src="javascripts/lib/run_prettify.js"></script>
+  	<script src="javascripts/lib/prettify.js"></script>
+  	<script src="javascripts/lib/vkbeautify.js"></script>
+	<script src="javascripts/lib/xml2json.min.js"></script>
+	<script src="javascripts/lib/flipclock.min.js"></script>
+
+	<script src="javascripts/app.js"></script>
+
+	<script src="javascripts/directives.js"></script>
+	<script src="javascripts/services.js"></script>
+	
+	<script src="javascripts/controller/upload.js"></script>
+	<script src="javascripts/controller/configuration.js"></script>
+
+	
+
+	<link rel="stylesheet" href="stylesheets/layout.css">
+	<link rel="stylesheet" href="stylesheets/configuration.css">
+	<link rel="stylesheet" href="stylesheets/flipclock.css">
+	<link rel="stylesheet" href="stylesheets/lib/prettify.css">
+	
+	
+</head>
+<body ng-app="tibcoDeployTool">
+	<header>
+		<div class="nav">
+			<a class="logo" href="/tibco-deploy-config">	
+				<img src="images/NBC_Logo.png" id="logo-left">
+				<img src="images/logo-big.png" id="logo-right">
+			</a>
+			<ul class="nav-links">
+				<li><span>TIBCO Deploy Config File Generator</span></li>
+			</ul>
+		</div>
+	</header>
+	<section class="container">
+		<!-- Content for different pages will be inserted within this div -->	
+        <div id="content" ng-view></div>
+    </section>
+</body>
+</html>

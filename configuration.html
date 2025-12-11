@@ -1,0 +1,214 @@
+<div>
+    <div class="left-half" style="max-height:700px;overflow-y:scroll;">
+        <div class="form-style-3" ng-if="xmlLoaded && productDataLoaded">
+            <div class="back-link">
+                <a href="/tibco-deploy-config">&lt;&lt; Back to Upload Page</a>
+            </div>
+            <div class="application-name">
+                <span class="application-name-label">Application Name</span>:&nbsp;
+                <span class="application-name-value">{{configObject.applicationName}}</span>
+            </div>
+            <br/> 
+            <form name="bwForm" id="bwForm">
+                <fieldset>
+                    <label for="environment"><span class="form">Environment</span>
+                        <pre class="plain-text">{{dataObject.environment}}</pre>
+                    </label>
+                    <label for="location">
+                        <span class="form">
+                            Deploy Location 
+                            <a class="tooltip">
+                                <img src="images/tooltip.png" alt="Tooltip"/>
+                                <span class="tooltiptext">Admin path where the deployment is targetted</span>
+                            </a>
+                            <span class="required">*</span>
+                        </span>
+                        <input type="text" class="with-tooltip" ng-model="configObject.location" name="location" required/>
+                        </span>
+                    </label>
+                    <label for="domain"><span class="form">Domain<span class="required"> *</span></span>
+                        <!-- <span data-ng-repeat="(domain, object) in domainsObject track by $index">
+                            <input type="radio" name="domain" value="{{domain}}" ng-model="configObject.domain" ng-click="updateDomain()" ng-required="$index == 0"/>
+                            <label class="radio-label" style="display:unset;" for="domain">{{domain}}</label>
+                        </span> -->
+                        
+                        <select name="domain" class="select-field" ng-model="configObject.domain" ng-options="domain as domain for (domain, object) in domainsObject" ng-change="updateDomain()" required >
+                            <option disabled value>Select Domain</option> 
+                        </select>	
+                    </label>
+                    
+                </fieldset>
+
+                <fieldset ng-show="configObject.domain != null && bwProcessesInXML != null && bwProcessesInXML.length > 0"><legend>Process Archive(s)</legend>
+                    <div data-ng-repeat="bwProcess in bwProcessesInXML">
+                        <fieldset><legend>{{bwProcess}}</legend>
+                            <div>
+                                <label for="version"><span class="form">BW Version <span class="required">*</span></span>
+                                    <select name="bwVersion" class="select-field" ng-model="configObject.bwVersion[bwProcess]" ng-options="bwVersion as bwVersion for (bwVersion, object) in bwProducts[bwProcess]" required>
+                                        <option disabled selected value>Select Version</option> 
+                                    </select>				
+                                </label>
+                                <label ng-show="configObject.bwVersion[bwProcess] != null && configObject.bwVersion[bwProcess] != ''"><span class="form">BW Location: </span>
+                                    <pre class="plain-text">{{bwProducts[bwProcess][configObject.bwVersion[bwProcess]].location}} &nbsp;</pre>
+                                </label>
+
+                                <label for="deploymentType" ng-show="configObject.bwVersion[bwProcess] != null && configObject.bwVersion[bwProcess] != ''"><span class="form">Deployment Type</span>
+                                    <input type="radio" name="deploymentType-{{bwProcess}}" value="single-node" ng-model="configObject.deploymentType[bwProcess]"/><label class="radio-label" style="display:unset;" for="deploymentType">Single Node</label>
+                                    <input type="radio" name="deploymentType-{{bwProcess}}" value="load-balanced" ng-model="configObject.deploymentType[bwProcess]"/> <label class="radio-label" style="display:unset;" for="deploymentType">Load Balanced</label>
+                                    <input type="radio" name="deploymentType-{{bwProcess}}" value="fault-tolerant" ng-model="configObject.deploymentType[bwProcess]"/><label class="radio-label" style="display:unset;" for="deploymentType">Fault Tolerant</label>
+                                </label>
+                                <div ng-show="configObject.bwVersion[bwProcess] != null && configObject.bwVersion[bwProcess] != '' && configObject.deploymentType[bwProcess] == 'load-balanced'">
+                                    <span data-ng-repeat="lbMachine in configObject.lbMachines[bwProcess] track by $index">
+                                        <label for="lb-machine"><span class="form">Machine {{$index+1}} <span class="required">*</span></span>
+                                            <select name="lb-machine" class="select-field" ng-model="lbMachine.name" ng-options="machine as machine for machine in bwProducts[bwProcess][configObject.bwVersion[bwProcess]].machines" ng-required="configObject.bwVersion[bwProcess] != null && configObject.bwVersion[bwProcess] != '' && configObject.deploymentType[bwProcess] == 'load-balanced'">
+                                                <option value>Select Machine</option>
+                                            </select>
+                                            <a href="" class="remove-machine" ng-click="removeMachineField(bwProcess, $index)" ng-show="$index > 1">
+                                                <img class="form-icon" src="images/minus_icon.png"/>
+                                            </a>
+                                            <a href="" class="add-machine" ng-click="addMachineField(bwProcess)" ng-show="$last">
+                                                <img class="form-icon" src="images/plus_icon.png"/>
+                                            </a>
+                                        </label>
+                                    </span>
+                                </div>
+                                <div ng-show="configObject.bwVersion[bwProcess] != null && configObject.bwVersion[bwProcess] != '' && configObject.deploymentType[bwProcess] == 'fault-tolerant'">
+                                    <span data-ng-repeat="ftMachine in configObject.ftMachines[bwProcess]">
+                                        <label for="ftMachine"><span class="form">{{ftMachine.type}} Machine <span class="required">*</span></span>
+                                            <select name="ftMachine" class="select-field" ng-model="ftMachine.name" ng-options="machine as machine for machine in bwProducts[bwProcess][configObject.bwVersion[bwProcess]].machines" ng-required="configObject.bwVersion[bwProcess] != null && configObject.bwVersion[bwProcess] != '' && configObject.deploymentType[bwProcess] == 'fault-tolerant'">
+                                                <option value>Select Machine</option>
+                                            </select>
+                                        </label>
+                                    </span>
+                                </div>
+                                <div ng-show="configObject.bwVersion[bwProcess] != null && configObject.bwVersion[bwProcess] != '' && configObject.deploymentType[bwProcess] == 'single-node'">
+                                    <span data-ng-repeat="singleMachine in configObject.singleMachines[bwProcess] track by $index">
+                                        <label for="single-machine"><span class="form">Machine <span class="required">*</span></span>
+                                            <select name="single-machine" class="select-field" ng-model="singleMachine.name" ng-options="machine as machine for machine in bwProducts[bwProcess][configObject.bwVersion[bwProcess]].machines" ng-required="configObject.bwVersion[bwProcess] != null && configObject.bwVersion[bwProcess] != '' && configObject.deploymentType[bwProcess] == 'single-node'">
+                                                <option value>Select Machine</option>
+                                            </select>
+                                        </label>
+                                    </span>
+                                </div>
+                                    <label for="bwMaxHeapSize"><span class="form">Max Heap Size</span>
+                                        <select name="bwMaxHeapSize" class="select-field" ng-model="configObject.bwMaxHeapSize[bwProcess]">
+                                            <option value="512">512</option>
+                                            <option value="1024">1024</option>
+                                            <option value="2048">2048</option>
+                                            <option value="3072">3072</option>
+                                            <option value="4096">4096</option>
+                                            <option value="5120">5120</option>
+                                            <option value="6144">6144</option>
+                                            <option value="8192">8192</option>
+                                            <option value="10240">10240</option>
+
+                                        </select>
+                                    </label>
+                                    
+                                    <div data-ng-repeat="starter in configObject.starters[bwProcess]">
+                                        <fieldset><legend>{{starter.displayName}}</legend>
+                                            <label for="starterType"><span class="form">Starter</span>
+                                                <pre class="plain-text">{{starter.type}}</pre>
+                                            </label>
+                                            <label for="maxJobs"><span class="form">Max Jobs</span>
+                                                <select name="maxJobs" class="select-field" ng-model="configObject.starters[bwProcess][starter.name].maxJobs">
+                                                    <option value="0">0</option>
+                                                    <option value="1">1</option>
+                                                    <option value="2">2</option>
+                                                </select>
+                                                <a class="tooltip">
+                                                    <img src="images/tooltip.png" alt="Tooltip"/>
+                                                    <span class="tooltiptext">Please check with your lead if/when Max Jobs > 0</span>
+                                                </a>
+                                            </label>
+                                            <label for="flowLimit"><span class="form">Flow Limit <span class="required">*</span></span>
+                                                <input type="number" min="0" max="1000" ng-model="configObject.starters[bwProcess][starter.name].flowLimit" name="flowLimit" required/>
+                                            </label>
+                                        </fieldset>
+                                    </div>        
+
+                                    <!-- <label for="maxJobs"><span class="form">Max Jobs</span>
+                                        <select name="maxJobs" class="select-field" ng-model="configObject.maxJobs[bwProcess]">
+                                            <option value="0">0</option>
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                        </select>
+                                        <a class="tooltip">
+                                            <img src="images/tooltip.png" alt="Tooltip"/>
+                                            <span class="tooltiptext">Please check with your lead if/when Max Jobs > 0</span>
+                                        </a>
+                                    </label>
+                                    <label for="flowLimit"><span class="form">Flow Limit <span class="required">*</span></span>
+                                        <input type="number" min="0" max="1000" ng-model="configObject.flowLimit[bwProcess]" name="flowLimit" required/>
+                                    </label> -->
+                            </div>
+                        </fieldset>	
+                    </div>
+                    <label id="submit-button"><input type="submit" id="bwButton" value="Update BW Settings >>" ng-click="bwForm.$valid && updateBWSettings()"/></label>
+                </fieldset>
+            </form>
+            <form name="adaptersForm" id="adaptersForm">
+                <fieldset ng-show="configObject.domain != null && adaptersInXML != null"><legend>Adapter Archive(s)</legend>
+                    <div data-ng-repeat="(adapterName, adapterType) in adaptersInXML">
+                        <fieldset><legend>{{adapterName}}</legend>
+                            <label><span class="form">Adapter Type: </span>
+                                <pre class="plain-text"><span class="upper">{{adapterType}}</span></pre>
+                            </label>
+                            <label for="adapterVersion"><span class="form">Adapter Version <span class="required">*</span></span>
+                                <select name="adapterVersion" class="select-field" ng-model="configObject.adapterVersion[adapterName]" ng-options="adapterVersion as adapterVersion for (adapterVersion, object) in adapterProducts[adapterType]" required>
+                                    <option disabled selected value>Select Version</option> 
+                                </select>					
+                            </label>
+
+                            <div ng-show="configObject.adapterVersion[adapterName] != null && configObject.adapterVersion[adapterName] != ''">
+                                <label for="adapterMachine"><span class="form">Machine <span class="required">*</span></span>
+                                    <select name="adapterMachine" class="select-field" ng-model="configObject.adapterMachine[adapterName]" ng-options="adapterMachine as adapterMachine for adapterMachine in adapterProducts[adapterType][configObject.adapterVersion[adapterName]].machines" ng-required="configObject.adapterVersion[adapterName] != null && configObject.adapterVersion[adapterName] != ''">
+                                        <option value>Select Machine</option> 
+                                    </select>
+                                </label>
+                            </div>
+
+                            <label ng-show="configObject.adapterVersion[adapterName] != null && configObject.adapterVersion[adapterName] != ''"><span class="form">Location: </span>
+                                <pre class="plain-text">{{adapterProducts[adapterType][configObject.adapterVersion[adapterName]].location}} &nbsp;</pre>
+                            </label>
+                            <label for="adapterMaxHeapSize"><span class="form">Max Heap Size</span>
+                                <select name="adapterMaxHeapSize" class="select-field" ng-model="configObject.adapterMaxHeapSize[adapterName]">
+                                    <option value="512">512</option>
+                                    <option value="1024">1024</option>
+                                    <option value="2048">2048</option>
+                                    <option value="3072">3072</option>
+                                    <option value="4096">4096</option>
+                                    <option value="5120">5120</option>
+                                    <option value="6144">6144</option>
+                                    <option value="8192">8192</option>
+                                    <option value="10240">10240</option>
+
+                                </select>
+                            </label>
+                        </fieldset>
+                    </div>	
+                    <label id="submit-button"><input type="submit"  id="adapterButton" value="Update Adapter Settings >>" ng-click="adaptersForm.$valid && updateAdapterSettings()"/></label>
+                </fieldset>	
+            </form>
+            <!-- <label id="submit-all" ng-show="configObject.domain != null"><input type="submit" value="Update All" ng-click="bwForm.$valid &&adaptersForm.$valid && updateAllSettings()"/></label> -->
+            <label id="submit-all" ng-show="configObject.domain != null"><input type="submit" value="Update All" ng-click="updateAll()"/></label>
+        </div>
+        <div id="left-loading">
+                <img src="images/loading.gif" alt="">&nbsp; <span id="message">Fetching machine info</span>. Please wait...
+        </div>
+        <div id="products-error"><span id="message"></span></div>
+    </div>
+    <div class="right-half">
+        <div class="xml-buttons" id="xml-header">
+            <div class="buttons-container">
+                <label id="submit-button"><input type="submit" value="Download" ng-click="downloadXML()"/></label>
+                <label id="submit-button"><input type="submit" value="Copy" ng-click="copyToClipboard()"/></label>
+                <div id="buttons-message"></div>
+            </div>
+            
+        </div>
+        <div style="max-height:700px;overflow-y:scroll;overflow-x: hidden;">
+            <pre class="prettyprint lang-xml" ng-if="xmlLoaded" xml="domObject" sso="sso" comments="comments"></pre>
+        </div>
+    </div>
+</div>
